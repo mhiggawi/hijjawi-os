@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+jarvis.db
+hijjawi.db
+*.db
+server.log
+*.log
+.env
+.DS_Store

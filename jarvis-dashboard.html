@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HIJJAWI OS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+:root {
+  --bg:     #020810; --bg2: #040d1a; --bg3: #071428;
+  --cyan:   #00e5ff; --cyan2: #00b8d4; --cyan3: rgba(0,229,255,0.08);
+  --red:    #ff3d57; --orange: #ff8c00; --green: #00ff88;
+  --gold:   #ffd700; --text: #c8e8f0; --text2: #5a8a99;
+  --border: rgba(0,229,255,0.15);
+  --glow:   0 0 20px rgba(0,229,255,0.4);
+  --glow-sm:0 0 8px rgba(0,229,255,0.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;height:100vh;overflow:hidden;user-select:none}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:1000}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.dashboard{display:flex;flex-direction:column;height:100vh}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 20px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(0,229,255,.05),transparent);flex-shrink:0;position:relative}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:scan-h 4s linear infinite}
+@keyframes scan-h{0%,100%{opacity:.3}50%{opacity:1}}
+.logo{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:var(--cyan);text-shadow:var(--glow);letter-spacing:3px;flex-shrink:0}
+.logo span{color:var(--text2);font-size:10px;display:block;letter-spacing:5px;margin-top:-2px}
+.ticker{display:flex;gap:16px;flex:1;overflow:hidden;font-size:10px}
+.tick-item{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.tick-label{color:var(--text2)}.tick-up{color:var(--green)}.tick-down{color:var(--red)}
+.sys-time{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--cyan);letter-spacing:2px;flex-shrink:0;text-shadow:var(--glow-sm)}
+.nav-btn{background:none;border:1px solid var(--border);color:var(--text2);font-family:'Share Tech Mono',monospace;font-size:10px;padding:5px 10px;cursor:pointer;letter-spacing:1px;transition:all .2s;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.nav-btn:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyan3)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s ease-in-out infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* AGENTS ROW */
+.agents-row{padding:8px 20px;border-bottom:1px solid var(--border);flex-shrink:0;background:rgba(0,229,255,.02)}
+.agents-label{font-size:9px;color:var(--text2);letter-spacing:3px;margin-bottom:6px}
+.agents-grid{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.agents-grid::-webkit-scrollbar{display:none}
+.agent-card{border:1px solid var(--border);padding:6px 10px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;background:var(--bg2);flex-shrink:0;min-width:78px;text-align:center;-webkit-tap-highlight-color:transparent}
+.agent-card.active{border-color:var(--cyan);background:var(--cyan3);box-shadow:var(--glow-sm)}
+.agent-card.active .agent-name{color:var(--cyan);text-shadow:var(--glow-sm)}
+.agent-card.active .agent-dot{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.agent-dot{width:5px;height:5px;border-radius:50%;background:var(--text2);margin:0 auto 3px;transition:all .3s}
+.agent-name{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;color:var(--text2);letter-spacing:1px}
+.agent-role{font-size:8px;color:var(--text2);margin-top:1px;opacity:.6}
+
+/* MAIN */
+.main-area{flex:1;display:flex;overflow:hidden}
+
+/* LEFT PANEL */
+.left-panel{width:200px;flex-shrink:0;border-right:1px solid var(--border);padding:12px 10px;display:flex;flex-direction:column;gap:14px;background:var(--bg2);overflow-y:auto}
+.panel-title{font-size:9px;color:var(--cyan);letter-spacing:3px;border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:4px}
+.metric-item{margin-bottom:8px}
+.metric-label{font-size:9px;color:var(--text2);letter-spacing:1px;margin-bottom:2px;display:flex;justify-content:space-between}
+.metric-val{font-family:'Orbitron',sans-serif;font-size:15px;color:var(--cyan);text-shadow:var(--glow-sm)}
+.metric-val.warn{color:var(--orange);text-shadow:0 0 8px rgba(255,140,0,.3)}
+.metric-val.crit{color:var(--red);text-shadow:0 0 8px rgba(255,61,87,.3)}
+.metric-bar{height:2px;background:var(--bg3);margin-top:3px}
+.metric-fill{height:100%;background:linear-gradient(90deg,var(--cyan2),var(--cyan));transition:width .8s ease}
+.metric-fill.warn{background:linear-gradient(90deg,#cc7000,var(--orange))}
+.metric-fill.crit{background:linear-gradient(90deg,#cc0022,var(--red))}
+.log-entry{font-size:9px;color:var(--text2);line-height:1.7;padding:3px 0;border-bottom:1px solid rgba(0,229,255,.05)}
+.log-entry span{color:var(--cyan)}.log-entry.warn span{color:var(--orange)}.log-entry.err span{color:var(--red)}
+
+/* CENTER */
+.center-panel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px;position:relative;overflow:hidden}
+.corner{position:absolute;width:50px;height:50px;border-color:var(--cyan);border-style:solid;opacity:.3}
+.corner.tl{top:10px;left:10px;border-width:1px 0 0 1px}.corner.tr{top:10px;right:10px;border-width:1px 1px 0 0}
+.corner.bl{bottom:76px;left:10px;border-width:0 0 1px 1px}.corner.br{bottom:76px;right:10px;border-width:0 1px 1px 0}
+.core-wrap{position:relative;display:flex;align-items:center;justify-content:center;flex:1}
+.core-outer{position:relative;width:220px;height:220px}
+.ring{position:absolute;border-radius:50%;border:1px solid;animation:spin linear infinite}
+.ring-1{inset:0;border-color:rgba(0,229,255,.4);animation-duration:8s}
+.ring-2{inset:12px;border-color:rgba(0,229,255,.2);animation-duration:12s;animation-direction:reverse;border-style:dashed}
+.ring-3{inset:24px;border-color:rgba(0,229,255,.15);animation-duration:6s}
+.ring-4{inset:44px;border-color:rgba(0,229,255,.1);animation-duration:20s;animation-direction:reverse;border-style:dashed}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring-1::before{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 8px var(--cyan)}
+.core-inner{position:absolute;inset:58px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(0,229,255,.25),rgba(0,40,80,.8) 60%,rgba(0,5,15,.95));display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(0,229,255,.3),0 0 80px rgba(0,229,255,.1),inset 0 0 30px rgba(0,229,255,.1);animation:core-pulse 3s ease-in-out infinite}
+@keyframes core-pulse{0%,100%{box-shadow:0 0 40px rgba(0,229,255,.3),0 0 80px rgba(0,229,255,.1),inset 0 0 30px rgba(0,229,255,.1)}50%{box-shadow:0 0 60px rgba(0,229,255,.5),0 0 120px rgba(0,229,255,.2),inset 0 0 50px rgba(0,229,255,.2)}}
+.core-label{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:900;color:var(--cyan);text-align:center;text-shadow:var(--glow);letter-spacing:2px;animation:label-flicker 4s ease-in-out infinite}
+.core-label small{display:block;font-size:7px;letter-spacing:2px;color:var(--text2);margin-top:2px;font-weight:400}
+@keyframes label-flicker{0%,95%,100%{opacity:1}96%{opacity:.4}97%{opacity:1}98%{opacity:.6}}
+.waveform{display:flex;align-items:center;gap:2px;height:24px;margin-top:6px}
+.wave-bar{width:3px;background:var(--cyan);border-radius:2px;opacity:.6;animation:wave-anim 1s ease-in-out infinite}
+@keyframes wave-anim{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+
+/* COMMAND */
+.command-wrap{width:100%;max-width:560px;margin-top:8px}
+.command-label{font-size:9px;color:var(--text2);letter-spacing:2px;margin-bottom:4px}
+.command-input-row{display:flex}
+.command-prefix{background:var(--cyan3);border:1px solid var(--cyan);border-right:none;padding:10px 12px;color:var(--cyan);font-size:13px;flex-shrink:0;display:flex;align-items:center}
+.command-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-right:none;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:16px;padding:10px 12px;outline:none;transition:border-color .2s;user-select:text;-webkit-user-select:text}
+.command-input:focus{border-color:var(--cyan)}
+.command-input::placeholder{color:var(--text2);font-size:11px}
+.command-send{background:var(--cyan3);border:1px solid var(--cyan);color:var(--cyan);padding:10px 16px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:11px;transition:all .2s;letter-spacing:1px;min-height:44px;-webkit-tap-highlight-color:transparent}
+.command-send:hover{background:var(--cyan);color:var(--bg)}
+.command-send:disabled{opacity:.4;cursor:not-allowed}
+
+/* RIGHT PANEL */
+.right-panel{width:210px;flex-shrink:0;border-left:1px solid var(--border);padding:12px 10px;display:flex;flex-direction:column;gap:10px;background:var(--bg2);overflow-y:auto}
+.active-agent-display{border:1px solid var(--cyan);background:var(--cyan3);padding:10px;text-align:center;position:relative;overflow:hidden}
+.active-agent-display::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,229,255,.1),transparent);animation:shimmer 3s linear infinite}
+@keyframes shimmer{to{left:100%}}
+.active-name{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--cyan);text-shadow:var(--glow);letter-spacing:2px}
+.active-role{font-size:9px;color:var(--text2);margin-top:2px;letter-spacing:1px}
+.active-status{font-size:8px;color:var(--green);margin-top:5px;letter-spacing:2px}
+.task-item{display:flex;gap:7px;align-items:flex-start;padding:5px 0;border-bottom:1px solid rgba(0,229,255,.05);font-size:10px;color:var(--text2);line-height:1.4;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.task-item:hover{color:var(--text)}
+.task-icon{color:var(--cyan);flex-shrink:0}.task-icon.done{color:var(--green)}.task-icon.pend{color:var(--orange)}
+.task-text.done{text-decoration:line-through;opacity:.5}
+.task-add-row{display:flex;gap:4px;margin-top:4px}
+.task-add-input{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:10px;padding:5px 7px;outline:none;transition:border-color .2s;user-select:text;-webkit-user-select:text}
+.task-add-input:focus{border-color:var(--cyan)}
+.task-add-input::placeholder{color:var(--text2)}
+.task-add-btn{background:none;border:1px solid var(--cyan);color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:11px;padding:5px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.task-add-btn:hover{background:var(--cyan3)}
+.response-box{border:1px solid var(--border);background:var(--bg3);padding:10px;font-size:10px;color:var(--text2);line-height:1.7;min-height:60px;max-height:200px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;position:relative;user-select:text;-webkit-user-select:text}
+.response-box::before{content:'AI OUTPUT';position:absolute;top:-8px;left:8px;background:var(--bg2);padding:0 5px;font-size:8px;color:var(--text2);letter-spacing:2px}
+.response-box.streaming{border-color:var(--cyan)}.response-box.streaming::before{color:var(--cyan);content:'STREAMING...'}
+.response-cursor{display:inline-block;width:6px;height:11px;background:var(--cyan);animation:cursor-blink .8s step-end infinite;vertical-align:text-bottom;margin-left:2px}
+@keyframes cursor-blink{50%{opacity:0}}
+.svc-item{font-size:9px;color:var(--text2);line-height:2;display:flex;justify-content:space-between;align-items:center}
+.svc-dot{font-size:10px}
+.svc-dot.online{color:var(--green)}.svc-dot.offline{color:var(--red)}.svc-dot.unknown{color:var(--text2)}
+
+/* ── OVERLAYS ── */
+.overlay{position:fixed;inset:0;background:rgba(2,8,16,.97);z-index:500;opacity:0;pointer-events:none;transition:opacity .3s;display:flex;flex-direction:column}
+.overlay.visible{opacity:1;pointer-events:all}
+.overlay-header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border);flex-shrink:0}
+.overlay-title{font-family:'Orbitron',sans-serif;font-size:14px;color:var(--cyan);letter-spacing:4px;text-shadow:var(--glow-sm)}
+.overlay-close{background:none;border:1px solid var(--border);color:var(--text2);font-family:'Share Tech Mono',monospace;font-size:11px;padding:6px 14px;cursor:pointer;letter-spacing:2px;-webkit-tap-highlight-color:transparent}
+.overlay-close:hover{border-color:var(--cyan);color:var(--cyan)}
+.overlay-body{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* SYSTEMS OVERLAY */
+.sys-metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sys-metric-card{border:1px solid var(--border);background:var(--bg2);padding:12px;text-align:center}
+.sys-metric-label{font-size:9px;color:var(--text2);letter-spacing:2px;margin-bottom:6px}
+.sys-metric-val{font-family:'Orbitron',sans-serif;font-size:20px;color:var(--cyan);text-shadow:var(--glow-sm)}
+.sys-metric-val.warn{color:var(--orange)}.sys-metric-val.crit{color:var(--red)}
+.sys-metric-sub{font-size:9px;color:var(--text2);margin-top:3px}
+.sys-bar{height:3px;background:var(--bg3);margin-top:8px}
+.sys-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan2),var(--cyan));transition:width .8s}
+.sys-bar-fill.warn{background:linear-gradient(90deg,#cc7000,var(--orange))}.sys-bar-fill.crit{background:linear-gradient(90deg,#cc0022,var(--red))}
+.services-section{margin-bottom:20px}
+.services-section-title{font-size:10px;color:var(--cyan);letter-spacing:3px;padding:8px 0;border-bottom:1px solid var(--border);margin-bottom:8px}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}
+.service-card{border:1px solid var(--border);background:var(--bg2);padding:8px 12px;display:flex;align-items:center;gap:10px}
+.service-card.online{border-color:rgba(0,255,136,.15)}
+.service-card.offline{border-color:rgba(255,61,87,.1)}
+.svc-status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.svc-status-dot.online{background:var(--green);box-shadow:0 0 6px var(--green)}
+.svc-status-dot.offline{background:var(--red)}.svc-status-dot.unknown{background:var(--text2)}
+.svc-info{flex:1;min-width:0}
+.svc-name{font-size:10px;color:var(--text);font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc-detail{font-size:9px;color:var(--text2);margin-top:1px}
+.svc-badge{font-size:8px;padding:2px 6px;border:1px solid var(--border);color:var(--text2);flex-shrink:0;letter-spacing:1px}
+.svc-badge.docker{border-color:rgba(0,229,255,.3);color:var(--cyan2)}
+.svc-badge.pm2{border-color:rgba(255,140,0,.3);color:var(--orange)}
+.svc-badge.systemd{border-color:rgba(0,255,136,.3);color:var(--green)}
+
+/* PROJECTS OVERLAY */
+.projects-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.projects-count{font-size:10px;color:var(--text2);letter-spacing:2px}
+.btn-primary{background:var(--cyan3);border:1px solid var(--cyan);color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:11px;padding:8px 16px;cursor:pointer;letter-spacing:1px;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.btn-primary:hover{background:var(--cyan);color:var(--bg)}
+.btn-danger{background:rgba(255,61,87,.1);border:1px solid rgba(255,61,87,.3);color:var(--red);font-family:'Share Tech Mono',monospace;font-size:10px;padding:5px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn-danger:hover{background:rgba(255,61,87,.2)}
+.btn-sm{background:none;border:1px solid var(--border);color:var(--text2);font-family:'Share Tech Mono',monospace;font-size:10px;padding:4px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .2s}
+.btn-sm:hover{border-color:var(--cyan);color:var(--cyan)}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.project-card{border:1px solid var(--border);background:var(--bg2);padding:16px;position:relative;overflow:hidden;cursor:default}
+.project-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.project-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.project-name{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:1px}
+.project-status-badge{font-size:8px;padding:2px 8px;letter-spacing:2px;border:1px solid;flex-shrink:0}
+.project-status-badge.active{color:var(--green);border-color:rgba(0,255,136,.4)}
+.project-status-badge.paused{color:var(--orange);border-color:rgba(255,140,0,.4)}
+.project-status-badge.completed{color:var(--cyan);border-color:rgba(0,229,255,.4)}
+.project-status-badge.archived{color:var(--text2);border-color:var(--border)}
+.project-desc{font-size:10px;color:var(--text2);line-height:1.6;margin-bottom:10px;min-height:32px}
+.project-stack{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.stack-tag{font-size:8px;padding:2px 7px;border:1px solid var(--border);color:var(--text2);letter-spacing:1px}
+.project-actions{display:flex;gap:6px}
+.project-url{font-size:9px;color:var(--text2);margin-top:6px;word-break:break-all}
+.project-url a{color:var(--cyan2);text-decoration:none}
+.project-url a:hover{color:var(--cyan)}
+/* Project form */
+.project-form{border:1px solid var(--cyan);background:var(--bg2);padding:20px;margin-bottom:20px}
+.project-form-title{font-size:10px;color:var(--cyan);letter-spacing:3px;margin-bottom:16px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.single{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:9px;color:var(--text2);letter-spacing:2px}
+.form-input,.form-select,.form-textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11px;padding:8px 10px;outline:none;transition:border-color .2s;user-select:text;-webkit-user-select:text;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--cyan)}
+.form-textarea{resize:vertical;min-height:60px}
+.form-select option{background:var(--bg2);color:var(--text)}
+.color-row{display:flex;gap:8px;align-items:center}
+.color-option{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.color-option.selected{border-color:white;transform:scale(1.2)}
+.form-actions{display:flex;gap:10px;margin-top:16px}
+
+/* PROCESSING OVERLAY */
+.processing-overlay{position:fixed;inset:0;background:rgba(2,8,16,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:600;opacity:0;pointer-events:none;transition:opacity .4s}
+.processing-overlay.visible{opacity:1;pointer-events:all}
+.proc-title{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--cyan);letter-spacing:6px;margin-bottom:6px;text-shadow:var(--glow)}
+.proc-agent-label{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--text2);letter-spacing:3px;margin-bottom:24px}
+.proc-stats{display:flex;gap:30px;margin-top:24px}
+.proc-stat{text-align:center}
+.proc-stat-val{font-family:'Orbitron',sans-serif;font-size:13px;color:var(--cyan);text-shadow:var(--glow-sm)}
+.proc-stat-lbl{font-size:8px;color:var(--text2);letter-spacing:2px;margin-top:2px}
+.proc-status{margin-top:20px;font-size:11px;color:var(--text2);letter-spacing:2px;animation:status-cycle 2s ease-in-out infinite}
+@keyframes status-cycle{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.left-panel{width:175px}.right-panel{width:185px}}
+@media(max-width:900px){
+  .left-panel{display:none}
+  body{overflow:auto;height:auto;min-height:100vh}
+  .dashboard{height:auto;min-height:100vh}
+  .main-area{flex-direction:column;overflow:visible;height:auto}
+  .right-panel{width:100%;border-left:none;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;padding:10px}
+  .right-panel>div:last-child{grid-column:1/-1}
+  .center-panel{min-height:55vh}
+  .core-outer{width:180px;height:180px}
+  .core-inner{inset:48px}
+  .command-wrap{max-width:100%}
+  .ticker{display:none}
+  .logo{font-size:17px}
+  .sys-metrics-row{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+  .right-panel{grid-template-columns:1fr}
+  .right-panel>div:last-child{grid-column:1}
+  .sys-metrics-row{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+  .projects-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">HIJJAWI<span>OS // V2.0</span></div>
+  <div class="ticker" id="ticker"></div>
+  <button class="nav-btn" onclick="openSystems()">⬡ SYSTEMS</button>
+  <button class="nav-btn" onclick="openProjects()">◈ PROJECTS</button>
+  <div class="sys-time" id="clock">--:--:--</div>
+  <div class="status-dot"></div>
+</div>
+
+<!-- AGENTS ROW -->
+<div class="agents-row">
+  <div class="agents-label">// AGENT NETWORK — 15 NODES — CLAUDE + GEMINI</div>
+  <div class="agents-grid" id="agentsGrid"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main-area">
+
+  <!-- LEFT: real system metrics -->
+  <div class="left-panel">
+    <div>
+      <div class="panel-title">// SYSTEM METRICS</div>
+      <div class="metric-item">
+        <div class="metric-label"><span>CPU</span><span id="lm-cpu-val">—%</span></div>
+        <div class="metric-val" id="lm-cpu">—<small style="font-size:10px">%</small></div>
+        <div class="metric-bar"><div class="metric-fill" id="lm-cpu-bar" style="width:0%"></div></div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label"><span>RAM</span><span id="lm-ram-sub">—</span></div>
+        <div class="metric-val" id="lm-ram">—<small style="font-size:10px">%</small></div>
+        <div class="metric-bar"><div class="metric-fill" id="lm-ram-bar" style="width:0%"></div></div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label"><span>DISK</span><span id="lm-disk-sub">—</span></div>
+        <div class="metric-val" id="lm-disk">—<small style="font-size:10px">%</small></div>
+        <div class="metric-bar"><div class="metric-fill" id="lm-disk-bar" style="width:0%"></div></div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label">LOAD AVG</div>
+        <div class="metric-val" id="lm-load" style="font-size:13px">—</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-label">UPTIME</div>
+        <div class="metric-val" id="uptime" style="font-size:12px">00:00:00</div>
+      </div>
+    </div>
+    <div>
+      <div class="panel-title">// EVENT LOG</div>
+      <div id="logContainer"></div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center-panel">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+
+    <div class="core-wrap">
+      <div class="core-outer">
+        <div class="ring ring-1"></div><div class="ring ring-2"></div>
+        <div class="ring ring-3"></div><div class="ring ring-4"></div>
+        <canvas id="particleCanvas" width="220" height="220" style="position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity .5s;pointer-events:none"></canvas>
+        <div class="core-inner">
+          <div class="core-label" id="coreLabel">HIJJAWI<small>AI COMMAND CENTER</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="waveform" id="waveform"></div>
+
+    <div class="command-wrap">
+      <div class="command-label">// COMMAND — PREFIX WITH AGENT NAME (e.g. FRIDAY: brief me, STARK: revenue update)</div>
+      <div class="command-input-row">
+        <div class="command-prefix">❯</div>
+        <input class="command-input" id="cmdInput" placeholder="HIJJAWI: status report | FRIDAY: daily brief | STEVE: check docker..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+        <button class="command-send" id="sendBtn" onclick="sendCommand()">EXEC</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="active-agent-display">
+      <div class="active-name" id="activeAgentName">HIJJAWI</div>
+      <div class="active-role" id="activeAgentRole">PRIME ORCHESTRATOR</div>
+      <div class="active-status" id="activeAgentStatus">● CLAUDE // ONLINE</div>
+    </div>
+
+    <div>
+      <div class="panel-title">// ACTIVE TASKS</div>
+      <div id="tasksContainer"><div style="font-size:9px;color:var(--text2);padding:4px 0">Loading...</div></div>
+      <div class="task-add-row">
+        <input class="task-add-input" id="newTaskInput" placeholder="Add task..." onkeydown="if(event.key==='Enter')addTask()"/>
+        <button class="task-add-btn" onclick="addTask()">+</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">// AI RESPONSE</div>
+      <div class="response-box" id="responseBox">Awaiting command...<span class="response-cursor"></span></div>
+    </div>
+
+    <div>
+      <div class="panel-title">// SERVICES <span id="svc-refresh-indicator" style="font-size:8px;color:var(--text2);float:right;cursor:pointer" onclick="loadServices()">↻ REFRESH</span></div>
+      <div id="svcContainer">
+        <div class="svc-item"><span>Loading services...</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-area -->
+</div><!-- /dashboard -->
+
+<!-- SYSTEMS OVERLAY -->
+<div class="overlay" id="systemsOverlay">
+  <div class="overlay-header">
+    <div class="overlay-title">// SERVER INFRASTRUCTURE</div>
+    <button class="overlay-close" onclick="closeOverlay('systemsOverlay')">✕ CLOSE</button>
+  </div>
+  <div class="overlay-body" id="systemsBody">
+    <div style="color:var(--text2);font-size:11px">Loading system data...</div>
+  </div>
+</div>
+
+<!-- PROJECTS OVERLAY -->
+<div class="overlay" id="projectsOverlay">
+  <div class="overlay-header">
+    <div class="overlay-title">// PROJECTS // HIJJAWI OS</div>
+    <button class="overlay-close" onclick="closeOverlay('projectsOverlay')">✕ CLOSE</button>
+  </div>
+  <div class="overlay-body" id="projectsBody">
+    <div style="color:var(--text2);font-size:11px">Loading projects...</div>
+  </div>
+</div>
+
+<!-- PROCESSING OVERLAY -->
+<div class="processing-overlay" id="procOverlay">
+  <div class="proc-title">// NEURAL PROCESSING</div>
+  <div class="proc-agent-label" id="procAgentLabel">HIJJAWI // CLAUDE</div>
+  <canvas id="procCanvas" width="260" height="260" style="border-radius:50%"></canvas>
+  <div class="proc-stats">
+    <div class="proc-stat"><div class="proc-stat-val" id="ps1">0.00</div><div class="proc-stat-lbl">STREAMING</div></div>
+    <div class="proc-stat"><div class="proc-stat-val" id="ps2">0%</div><div class="proc-stat-lbl">CALIBRATING</div></div>
+    <div class="proc-stat"><div class="proc-stat-val" id="ps3">INIT</div><div class="proc-stat-lbl">ACTIVATING</div></div>
+  </div>
+  <div class="proc-status" id="procStatus">ROUTING TO AGENT NODE...</div>
+  <button onclick="closeProcessing()" style="margin-top:20px;background:none;border:1px solid var(--border);color:var(--text2);padding:10px 24px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;min-height:44px">DISMISS</button>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// AGENTS
+// ─────────────────────────────────────────────────────────────────────────────
+const AGENTS = [
+  {name:"HIJJAWI", role:"Prime Orchestrator", active:true },
+  {name:"FRIDAY",  role:"Daily Intel",         active:true },
+  {name:"VERONICA",role:"Content + Comms",     active:false},
+  {name:"VISION",  role:"Research + OSINT",    active:true },
+  {name:"ULTRON",  role:"Security + Auto",     active:false},
+  {name:"ATHENA",  role:"Life Strategy",       active:false},
+  {name:"STARK",   role:"Biz Intel",           active:true },
+  {name:"STEVE",   role:"CTO + Builds",        active:true },
+  {name:"ORACLE",  role:"n8n Workflows",       active:false},
+  {name:"GECKO",   role:"Markets + Capital",   active:true },
+  {name:"HERCULES",role:"Fitness + Nutrition", active:false},
+  {name:"PEPPER",  role:"Personal EA",         active:false},
+  {name:"HULK",    role:"Offline Survival",    active:false},
+  {name:"HERALD",  role:"Meetings",            active:false},
+  {name:"JEROME",  role:"Leisure + DJ",        active:false},
+];
+const CLAUDE_AGENTS = new Set(["HIJJAWI","STEVE","STARK","ULTRON","ATHENA","ORACLE"]);
+let selectedAgent = 0, isStreaming = false;
+
+const grid = document.getElementById('agentsGrid');
+AGENTS.forEach((a,i)=>{
+  const c=document.createElement('div');
+  c.className='agent-card'+(a.active?' active':'');
+  c.innerHTML=`<div class="agent-dot"></div><div class="agent-name">${a.name}</div><div class="agent-role">${a.role}</div>`;
+  c.onclick=()=>selectAgent(i);
+  grid.appendChild(c);
+});
+
+function selectAgent(i){
+  selectedAgent=i;
+  const cards=grid.querySelectorAll('.agent-card');
+  cards.forEach((c,j)=>c.classList.toggle('active',j===i||AGENTS[j].active));
+  cards[i].classList.add('active');
+  const a=AGENTS[i];
+  const engine=CLAUDE_AGENTS.has(a.name)?'CLAUDE':'GEMINI';
+  document.getElementById('activeAgentName').textContent=a.name;
+  document.getElementById('activeAgentRole').textContent=a.role;
+  document.getElementById('activeAgentStatus').textContent=`● ${engine} // ONLINE`;
+  document.getElementById('coreLabel').innerHTML=`${a.name}<small>${a.role.toUpperCase()}</small>`;
+  document.getElementById('audioAgent')&&(document.getElementById('audioAgent').textContent=a.name+' — ACTIVE');
+  addLog(a.name+' selected ['+engine+']','info');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TICKER
+// ─────────────────────────────────────────────────────────────────────────────
+const TICKERS=[{label:'BTC',base:67400},{label:'ETH',base:3520},{label:'JOD',base:0.709},{label:'NVDA',base:875},{label:'SPX',base:5380}];
+let tickVals=TICKERS.map(t=>t.base);
+function updateTicker(){
+  tickVals=tickVals.map((v,i)=>+(v+(Math.random()-.49)*TICKERS[i].base*.002).toFixed(i<3?3:0));
+  document.getElementById('ticker').innerHTML=tickVals.map((v,i)=>{
+    const up=v>=TICKERS[i].base;
+    return `<div class="tick-item"><span class="tick-label">${TICKERS[i].label}</span><span class="tick-val ${up?'tick-up':'tick-down'}">${up?'▲':'▼'} ${v.toLocaleString()}</span></div>`;
+  }).join('');
+}
+updateTicker();setInterval(updateTicker,3000);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CLOCK
+// ─────────────────────────────────────────────────────────────────────────────
+setInterval(()=>{ document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8); },1000);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// WAVEFORM
+// ─────────────────────────────────────────────────────────────────────────────
+const wf=document.getElementById('waveform');
+for(let i=0;i<28;i++){const b=document.createElement('div');b.className='wave-bar';b.style.cssText=`animation-delay:${(Math.random()).toFixed(2)}s;animation-duration:${(.6+Math.random()*.8).toFixed(2)}s;height:${5+Math.random()*20}px;opacity:${.3+Math.random()*.5}`;wf.appendChild(b);}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOG
+// ─────────────────────────────────────────────────────────────────────────────
+const logContainer=document.getElementById('logContainer');
+function addLog(msg,type='info'){
+  const t=new Date().toTimeString().slice(0,8);
+  const e=document.createElement('div');
+  e.className=`log-entry ${type==='warn'?'warn':type==='err'?'err':''}`;
+  e.innerHTML=`<span>[${t}]</span> ${msg}`;
+  logContainer.insertBefore(e,logContainer.firstChild);
+  if(logContainer.children.length>15)logContainer.lastChild?.remove();
+}
+['HIJJAWI OS booted','Claude CLI: connected','Gemini CLI: connected','Checking Docker containers...'].forEach(m=>addLog(m,'info'));
+const autoLogs=['FRIDAY: brief compiled','ORACLE: workflow triggered','GECKO: market signal','VISION: source indexed','STARK: lead scored','STEVE: container healthy','HERALD: calendar synced'];
+let logIdx=0;setInterval(()=>addLog(autoLogs[logIdx++%autoLogs.length],'info'),8000);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REAL SYSTEM METRICS
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadSystemMetrics(){
+  try{
+    const d=await fetch('/api/system').then(r=>r.json());
+
+    // CPU
+    const cpu=d.cpu;
+    const cpuEl=document.getElementById('lm-cpu');
+    const cpuBar=document.getElementById('lm-cpu-bar');
+    cpuEl.innerHTML=`${cpu}<small style="font-size:10px">%</small>`;
+    cpuEl.className='metric-val'+(cpu>=90?' crit':cpu>=70?' warn':'');
+    cpuBar.style.width=cpu+'%';
+    cpuBar.className='metric-fill'+(cpu>=90?' crit':cpu>=70?' warn':'');
+    document.getElementById('lm-cpu-val').textContent=cpu+'%';
+
+    // RAM
+    const ram=d.ram;
+    const ramEl=document.getElementById('lm-ram');
+    ramEl.innerHTML=`${ram.percent}<small style="font-size:10px">%</small>`;
+    ramEl.className='metric-val'+(ram.percent>=90?' crit':ram.percent>=70?' warn':'');
+    document.getElementById('lm-ram-bar').style.width=ram.percent+'%';
+    document.getElementById('lm-ram-bar').className='metric-fill'+(ram.percent>=90?' crit':ram.percent>=70?' warn':'');
+    document.getElementById('lm-ram-sub').textContent=`${ram.used_gb}/${ram.total_gb}G`;
+
+    // DISK
+    const disk=d.disk;
+    const diskEl=document.getElementById('lm-disk');
+    diskEl.innerHTML=`${disk.percent}<small style="font-size:10px">%</small>`;
+    diskEl.className='metric-val'+(disk.percent>=90?' crit':disk.percent>=80?' warn':'');
+    document.getElementById('lm-disk-bar').style.width=disk.percent+'%';
+    document.getElementById('lm-disk-bar').className='metric-fill'+(disk.percent>=90?' crit':disk.percent>=80?' warn':'');
+    document.getElementById('lm-disk-sub').textContent=`${disk.used_gb}/${disk.total_gb}G`;
+    if(disk.percent>=80)addLog(`DISK: ${disk.percent}% full — cleanup needed`,'warn');
+
+    // Load
+    document.getElementById('lm-load').textContent=d.load[0].toFixed(2);
+
+    // Uptime
+    const u=d.uptime_sec;
+    const h=String(Math.floor(u/3600)).padStart(2,'0');
+    const m=String(Math.floor((u%3600)/60)).padStart(2,'0');
+    const s=String(u%60).padStart(2,'0');
+    document.getElementById('uptime').textContent=`${h}:${m}:${s}`;
+  }catch(e){/* silent fail */}
+}
+loadSystemMetrics();setInterval(loadSystemMetrics,6000);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SERVICES (right panel mini view)
+// ─────────────────────────────────────────────────────────────────────────────
+let allServices=[];
+async function loadServices(){
+  try{
+    const svc=await fetch('/api/services').then(r=>r.json());
+    allServices=svc;
+    renderServicesPanel(svc);
+  }catch(e){
+    document.getElementById('svcContainer').innerHTML='<div class="svc-item"><span style="color:var(--red)">Load failed</span></div>';
+  }
+}
+
+function renderServicesPanel(svc){
+  const el=document.getElementById('svcContainer');
+  // Show summary: systemd + count of docker + PM2
+  const systemd=svc.filter(s=>s.type==='systemd');
+  const docker=svc.filter(s=>s.type==='Docker');
+  const pm2=svc.filter(s=>s.type==='PM2');
+  let html='';
+  systemd.forEach(s=>{
+    const dot=s.online?'online':'offline';
+    html+=`<div class="svc-item"><span class="svc-dot ${dot}">${s.online?'●':'○'}</span> ${s.name}<span style="color:${s.online?'var(--green)':'var(--red)'};float:right;font-size:8px">${s.status.toUpperCase()}</span></div>`;
+  });
+  const dOnline=docker.filter(d=>d.online).length;
+  html+=`<div class="svc-item"><span class="svc-dot ${dOnline>0?'online':'offline'}">${dOnline>0?'●':'○'}</span> Docker<span style="color:var(--cyan);float:right;font-size:8px">${dOnline}/${docker.length} UP</span></div>`;
+  if(pm2.length>0){
+    const pOnline=pm2.filter(p=>p.online).length;
+    html+=`<div class="svc-item"><span class="svc-dot ${pOnline>0?'online':'offline'}">${pOnline>0?'●':'○'}</span> PM2<span style="color:var(--orange);float:right;font-size:8px">${pOnline} ONLINE</span></div>`;
+  }
+  html+=`<div class="svc-item" style="margin-top:4px"><span style="color:var(--text2)">HIJJAWI OS</span><span style="color:var(--green);float:right;font-size:8px">● :8100</span></div>`;
+  el.innerHTML=html;
+}
+loadServices();setInterval(loadServices,30000);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TASKS
+// ─────────────────────────────────────────────────────────────────────────────
+let tasks=[];
+async function loadTasks(){
+  try{
+    tasks=await fetch('/api/tasks').then(r=>r.json());
+    renderTasks();
+  }catch(e){addLog('Tasks load failed','warn');}
+}
+function renderTasks(){
+  const c=document.getElementById('tasksContainer');
+  if(!tasks.length){c.innerHTML='<div style="font-size:9px;color:var(--text2);padding:4px 0">No tasks yet</div>';return;}
+  c.innerHTML=tasks.slice(0,8).map(t=>`
+    <div class="task-item" onclick="toggleTask(${t.id},'${t.status}','${esc(t.title)}')">
+      <span class="task-icon ${t.status==='done'?'done':'pend'}">${t.status==='done'?'✓':'◈'}</span>
+      <span class="task-text ${t.status==='done'?'done':''}">${escH(t.title)}</span>
+    </div>`).join('');
+}
+async function addTask(){
+  const inp=document.getElementById('newTaskInput');
+  const title=inp.value.trim();if(!title)return;
+  const agent=AGENTS[selectedAgent].name;
+  try{
+    const t=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,agent,status:'pending'})}).then(r=>r.json());
+    tasks.unshift(t);renderTasks();inp.value='';addLog('Task: '+title.slice(0,25),'info');
+  }catch(e){addLog('Task add failed','err');}
+}
+async function toggleTask(id,cur,title){
+  const ns=cur==='done'?'pending':'done';
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  try{
+    await fetch('/api/tasks/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t.title,status:ns})});
+    t.status=ns;renderTasks();
+  }catch(e){}
+}
+function esc(s){return String(s).replace(/'/g,"\\'")}
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SEND COMMAND
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById('cmdInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!isStreaming)sendCommand();});
+
+async function sendCommand(){
+  if(isStreaming)return;
+  const inp=document.getElementById('cmdInput');
+  const val=inp.value.trim();if(!val)return;
+  addLog('CMD: '+val.slice(0,35),'info');inp.value='';
+
+  let agentIdx=selectedAgent,message=val;
+  for(let i=0;i<AGENTS.length;i++){
+    const n=AGENTS[i].name;
+    if(val.toUpperCase().startsWith(n+':')){agentIdx=i;message=val.slice(n.length+1).trim();break;}
+    if(val.toUpperCase().startsWith(n+' ')){agentIdx=i;break;}
+  }
+  selectAgent(agentIdx);
+  const agentName=AGENTS[agentIdx].name;
+  const endpoint=CLAUDE_AGENTS.has(agentName)?'/api/claude':'/api/gemini';
+  const engine=CLAUDE_AGENTS.has(agentName)?'CLAUDE':'GEMINI';
+
+  isStreaming=true;
+  document.getElementById('sendBtn').disabled=true;
+  document.getElementById('procAgentLabel').textContent=agentName+' // '+engine;
+  triggerProcessingManual();
+
+  const box=document.getElementById('responseBox');
+  box.innerHTML='';box.classList.add('streaming');
+  let responseText='',firstChunk=true;
+
+  try{
+    const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,agent:agentName})});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+
+    const reader=res.body.getReader(),decoder=new TextDecoder();
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      const raw=decoder.decode(value,{stream:true});
+      for(const line of raw.split('\n')){
+        if(!line.startsWith('data: '))continue;
+        const data=line.slice(6).trim();if(data==='[DONE]')continue;
+        try{
+          const p=JSON.parse(data);
+          if(p.error)throw new Error(p.error);
+          if(p.text){
+            if(firstChunk){closeProcessing();firstChunk=false;}
+            responseText+=p.text;
+            box.textContent=responseText;
+            box.scrollTop=box.scrollHeight;
+          }
+        }catch(pe){if(pe.message!=='Unexpected end of JSON input')throw pe;}
+      }
+    }
+    const cur=document.createElement('span');cur.className='response-cursor';box.appendChild(cur);
+    addLog(agentName+' ['+engine+']: done','info');
+  }catch(err){
+    closeProcessing();box.textContent='⚠ ERROR: '+err.message;
+    addLog('ERROR ['+agentName+']: '+err.message,'err');
+  }finally{
+    box.classList.remove('streaming');isStreaming=false;
+    document.getElementById('sendBtn').disabled=false;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SYSTEMS OVERLAY
+// ─────────────────────────────────────────────────────────────────────────────
+async function openSystems(){
+  document.getElementById('systemsOverlay').classList.add('visible');
+  const body=document.getElementById('systemsBody');
+  body.innerHTML='<div style="color:var(--text2);font-size:11px;padding:20px 0">Scanning server infrastructure...</div>';
+
+  try{
+    const [sysData,svcData]=await Promise.all([
+      fetch('/api/system').then(r=>r.json()),
+      fetch('/api/services').then(r=>r.json()),
+    ]);
+
+    const cpu=sysData.cpu,ram=sysData.ram,disk=sysData.disk,load=sysData.load;
+    const u=sysData.uptime_sec;
+    const days=Math.floor(u/86400),hrs=Math.floor((u%86400)/3600),mins=Math.floor((u%3600)/60);
+    const uptimeStr=`${days}d ${hrs}h ${mins}m`;
+
+    const cpuC=cpu>=90?'crit':cpu>=70?'warn':'';
+    const ramC=ram.percent>=90?'crit':ram.percent>=70?'warn':'';
+    const diskC=disk.percent>=90?'crit':disk.percent>=80?'warn':'';
+
+    const systemd=svcData.filter(s=>s.type==='systemd');
+    const docker=svcData.filter(s=>s.type==='Docker');
+    const pm2=svcData.filter(s=>s.type==='PM2');
+
+    // Group docker by project
+    const dockerGroups={};
+    docker.forEach(c=>{
+      const g=c.project||'other';
+      if(!dockerGroups[g])dockerGroups[g]=[];
+      dockerGroups[g].push(c);
+    });
+
+    body.innerHTML=`
+<div class="sys-metrics-row">
+  <div class="sys-metric-card">
+    <div class="sys-metric-label">CPU USAGE</div>
+    <div class="sys-metric-val ${cpuC}">${cpu}<small style="font-size:12px">%</small></div>
+    <div class="sys-metric-sub">Load: ${load[0]} · ${load[1]} · ${load[2]}</div>
+    <div class="sys-bar"><div class="sys-bar-fill ${cpuC}" style="width:${cpu}%"></div></div>
+  </div>
+  <div class="sys-metric-card">
+    <div class="sys-metric-label">MEMORY</div>
+    <div class="sys-metric-val ${ramC}">${ram.percent}<small style="font-size:12px">%</small></div>
+    <div class="sys-metric-sub">${ram.used_gb} GB / ${ram.total_gb} GB</div>
+    <div class="sys-bar"><div class="sys-bar-fill ${ramC}" style="width:${ram.percent}%"></div></div>
+  </div>
+  <div class="sys-metric-card">
+    <div class="sys-metric-label">DISK (SDA1)</div>
+    <div class="sys-metric-val ${diskC}">${disk.percent}<small style="font-size:12px">%</small></div>
+    <div class="sys-metric-sub">${disk.used_gb} GB / ${disk.total_gb} GB</div>
+    <div class="sys-bar"><div class="sys-bar-fill ${diskC}" style="width:${disk.percent}%"></div></div>
+  </div>
+  <div class="sys-metric-card">
+    <div class="sys-metric-label">SERVER UPTIME</div>
+    <div class="sys-metric-val" style="font-size:16px">${days}<small style="font-size:10px">D</small></div>
+    <div class="sys-metric-sub">${uptimeStr}</div>
+  </div>
+</div>
+
+<div class="services-section">
+  <div class="services-section-title">SYSTEM SERVICES (${systemd.length} tracked)</div>
+  <div class="services-grid">
+    ${systemd.map(s=>`
+    <div class="service-card ${s.online?'online':'offline'}">
+      <div class="svc-status-dot ${s.online?'online':'offline'}"></div>
+      <div class="svc-info">
+        <div class="svc-name">${s.name}</div>
+        <div class="svc-detail">${s.status}</div>
+      </div>
+      <span class="svc-badge systemd">systemd</span>
+    </div>`).join('')}
+    <div class="service-card online">
+      <div class="svc-status-dot online"></div>
+      <div class="svc-info"><div class="svc-name">hijjawi-os</div><div class="svc-detail">uvicorn · :8100</div></div>
+      <span class="svc-badge systemd">FastAPI</span>
+    </div>
+    <div class="service-card online">
+      <div class="svc-status-dot online"></div>
+      <div class="svc-info"><div class="svc-name">apache2</div><div class="svc-detail">:80 / :443</div></div>
+      <span class="svc-badge systemd">Web</span>
+    </div>
+  </div>
+</div>
+
+${Object.entries(dockerGroups).map(([grp,containers])=>`
+<div class="services-section">
+  <div class="services-section-title">DOCKER // ${grp.toUpperCase()} (${containers.filter(c=>c.online).length}/${containers.length} running)</div>
+  <div class="services-grid">
+    ${containers.map(c=>`
+    <div class="service-card ${c.online?'online':'offline'}">
+      <div class="svc-status-dot ${c.online?'online':'offline'}"></div>
+      <div class="svc-info">
+        <div class="svc-name">${c.name}</div>
+        <div class="svc-detail" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.image}</div>
+      </div>
+      <span class="svc-badge docker">${c.online?'UP':'DOWN'}</span>
+    </div>`).join('')}
+  </div>
+</div>`).join('')}
+
+${pm2.length>0?`
+<div class="services-section">
+  <div class="services-section-title">PM2 PROCESSES (${pm2.filter(p=>p.online).length}/${pm2.length} online)</div>
+  <div class="services-grid">
+    ${pm2.map(p=>`
+    <div class="service-card ${p.online?'online':'offline'}">
+      <div class="svc-status-dot ${p.online?'online':'offline'}"></div>
+      <div class="svc-info"><div class="svc-name">${p.name}</div><div class="svc-detail">PID: ${p.pid||'—'}</div></div>
+      <span class="svc-badge pm2">PM2</span>
+    </div>`).join('')}
+  </div>
+</div>`:''}
+
+<div class="services-section">
+  <div class="services-section-title">WARNINGS & ALERTS</div>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    ${disk.percent>=80?`<div style="border:1px solid rgba(255,140,0,.3);background:rgba(255,140,0,.05);padding:10px 14px;font-size:10px;color:var(--orange)">⚠ DISK ${disk.percent}% FULL — ${disk.total_gb-disk.used_gb} GB remaining. Consider cleanup or expanding storage.</div>`:''}
+    ${load[0]>4?`<div style="border:1px solid rgba(255,61,87,.3);background:rgba(255,61,87,.05);padding:10px 14px;font-size:10px;color:var(--red)">⚠ HIGH LOAD ${load[0]} — Server under heavy load. ${docker.length} Docker containers active.</div>`:''}
+    ${!systemd.find(s=>s.name==='redis-server'&&s.online)?`<div style="border:1px solid rgba(0,229,255,.15);background:rgba(0,229,255,.03);padding:10px 14px;font-size:10px;color:var(--text2)">ℹ Redis running inside Docker containers (not system-level service). Normal.</div>`:''}
+    <div style="border:1px solid rgba(0,229,255,.15);background:rgba(0,229,255,.03);padding:10px 14px;font-size:10px;color:var(--text2)">ℹ No swap configured. With ${ram.total_gb}GB RAM and ${ram.used_gb}GB used, consider adding swap for safety.</div>
+  </div>
+</div>`;
+  }catch(e){
+    body.innerHTML=`<div style="color:var(--red);font-size:11px">Error loading system data: ${e.message}</div>`;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PROJECTS OVERLAY
+// ─────────────────────────────────────────────────────────────────────────────
+let projects=[];
+let editingProject=null;
+
+const PROJECT_COLORS=['#00e5ff','#00ff88','#ff8c00','#ffd700','#ff3d57','#b07fff','#ff69b4'];
+
+async function openProjects(){
+  document.getElementById('projectsOverlay').classList.add('visible');
+  await loadProjects();
+}
+
+async function loadProjects(){
+  try{
+    projects=await fetch('/api/projects').then(r=>r.json());
+    renderProjects();
+  }catch(e){
+    document.getElementById('projectsBody').innerHTML=`<div style="color:var(--red)">Error: ${e.message}</div>`;
+  }
+}
+
+function renderProjects(){
+  const body=document.getElementById('projectsBody');
+  const formHtml=editingProject!==null?buildProjectForm(editingProject):'';
+  const onlineDocker=allServices.filter(s=>s.type==='Docker'&&s.online).length;
+
+  body.innerHTML=`
+${formHtml}
+<div class="projects-toolbar">
+  <div class="projects-count">// ${projects.length} PROJECTS — ${onlineDocker} DOCKER CONTAINERS RUNNING</div>
+  <button class="btn-primary" onclick="startNewProject()">+ NEW PROJECT</button>
+</div>
+<div class="projects-grid">
+  ${projects.map(p=>buildProjectCard(p)).join('')}
+</div>`;
+}
+
+function buildProjectCard(p){
+  const stackTags=(p.stack||'').split('·').filter(Boolean).map(s=>`<span class="stack-tag">${s.trim()}</span>`).join('');
+  const statusC=p.status||'active';
+  // Count related docker containers
+  const related=allServices.filter(s=>s.type==='Docker'&&s.name.toLowerCase().includes(p.name.toLowerCase().split(' ')[0]));
+  const containerInfo=related.length>0?`${related.filter(c=>c.online).length}/${related.length} containers up`:'';
+  return `
+<div class="project-card" style="border-top:2px solid ${p.color||'#00e5ff'}">
+  <div class="project-card-header">
+    <div class="project-name" style="color:${p.color||'#00e5ff'}">${escH(p.name)}</div>
+    <span class="project-status-badge ${statusC}">${statusC.toUpperCase()}</span>
+  </div>
+  <div class="project-desc">${escH(p.description||'No description')}</div>
+  <div class="project-stack">${stackTags}</div>
+  ${containerInfo?`<div style="font-size:9px;color:var(--text2);margin-bottom:8px">⬡ ${containerInfo}</div>`:''}
+  ${p.url?`<div class="project-url">⇗ <a href="${p.url}" target="_blank">${p.url}</a></div>`:''}
+  <div class="project-actions" style="margin-top:10px">
+    <button class="btn-sm" onclick="startEditProject(${p.id})">EDIT</button>
+    <button class="btn-sm" onclick="addTaskToProject(${p.id},'${esc(p.name)}')">+ TASK</button>
+    <button class="btn-danger" onclick="deleteProject(${p.id})">DEL</button>
+  </div>
+</div>`;
+}
+
+function buildProjectForm(proj){
+  const isNew=!proj.id;
+  const colorOpts=PROJECT_COLORS.map(c=>`<div class="color-option${(proj.color||'#00e5ff')===c?' selected':''}" style="background:${c}" onclick="selectProjectColor('${c}')" data-color="${c}"></div>`).join('');
+  return `
+<div class="project-form">
+  <div class="project-form-title">${isNew?'// NEW PROJECT':'// EDIT PROJECT: '+escH(proj.name)}</div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">PROJECT NAME *</label>
+      <input class="form-input" id="pf-name" value="${escH(proj.name||'')}" placeholder="My Project"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">STATUS</label>
+      <select class="form-select" id="pf-status">
+        ${['active','paused','completed','archived'].map(s=>`<option value="${s}"${(proj.status||'active')===s?' selected':''}>${s.toUpperCase()}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  <div class="form-row single">
+    <div class="form-group">
+      <label class="form-label">DESCRIPTION</label>
+      <textarea class="form-textarea" id="pf-desc" placeholder="What does this project do?">${escH(proj.description||'')}</textarea>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label">TECH STACK (dot-separated: FastAPI · Vue 3 · Docker)</label>
+      <input class="form-input" id="pf-stack" value="${escH(proj.stack||'')}" placeholder="FastAPI · Vue 3 · PostgreSQL"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">URL (optional)</label>
+      <input class="form-input" id="pf-url" value="${escH(proj.url||'')}" placeholder="https://..."/>
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">COLOR</label>
+    <div class="color-row" id="colorRow">${colorOpts}</div>
+  </div>
+  <div class="form-actions">
+    <button class="btn-primary" onclick="saveProject(${proj.id||'null'})">${isNew?'CREATE PROJECT':'SAVE CHANGES'}</button>
+    <button class="btn-sm" onclick="cancelProjectForm()">CANCEL</button>
+  </div>
+</div>`;
+}
+
+function selectProjectColor(color){
+  if(editingProject)editingProject.color=color;
+  document.querySelectorAll('.color-option').forEach(el=>el.classList.toggle('selected',el.dataset.color===color));
+}
+
+function startNewProject(){
+  editingProject={name:'',description:'',stack:'',status:'active',url:'',color:'#00e5ff'};
+  renderProjects();
+  document.getElementById('projectsBody').scrollTop=0;
+}
+
+function startEditProject(id){
+  const p=projects.find(x=>x.id===id);
+  if(!p)return;
+  editingProject={...p};
+  renderProjects();
+  document.getElementById('projectsBody').scrollTop=0;
+}
+
+function cancelProjectForm(){editingProject=null;renderProjects();}
+
+async function saveProject(id){
+  const name=document.getElementById('pf-name').value.trim();
+  if(!name){alert('Project name is required');return;}
+  const payload={
+    name,
+    description:document.getElementById('pf-desc').value.trim(),
+    stack:document.getElementById('pf-stack').value.trim(),
+    status:document.getElementById('pf-status').value,
+    url:document.getElementById('pf-url').value.trim(),
+    color:editingProject?.color||'#00e5ff',
+  };
+  try{
+    if(id){
+      await fetch('/api/projects/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      addLog('Project updated: '+name,'info');
+    }else{
+      await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      addLog('Project created: '+name,'info');
+    }
+    editingProject=null;
+    await loadProjects();
+  }catch(e){addLog('Project save failed: '+e.message,'err');}
+}
+
+async function deleteProject(id){
+  const p=projects.find(x=>x.id===id);
+  if(!confirm(`Delete project "${p?.name}"?`))return;
+  try{
+    await fetch('/api/projects/'+id,{method:'DELETE'});
+    addLog('Project deleted','info');
+    await loadProjects();
+  }catch(e){addLog('Delete failed','err');}
+}
+
+function addTaskToProject(projId,projName){
+  closeOverlay('projectsOverlay');
+  const inp=document.getElementById('newTaskInput');
+  inp.placeholder=`Task for ${projName}...`;
+  inp.focus();
+  inp.dataset.projectId=projId;
+}
+
+// Override addTask to support project_id
+const _origAddTask=addTask;
+async function addTask(){
+  const inp=document.getElementById('newTaskInput');
+  const title=inp.value.trim();if(!title)return;
+  const agent=AGENTS[selectedAgent].name;
+  const projId=inp.dataset.projectId?parseInt(inp.dataset.projectId):null;
+  try{
+    const t=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,agent,status:'pending',project_id:projId})}).then(r=>r.json());
+    tasks.unshift(t);renderTasks();inp.value='';
+    delete inp.dataset.projectId;inp.placeholder='Add task...';
+    addLog('Task: '+title.slice(0,25),'info');
+  }catch(e){addLog('Task add failed','err');}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// OVERLAY HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function closeOverlay(id){document.getElementById(id).classList.remove('visible');}
+document.getElementById('systemsOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeOverlay('systemsOverlay');});
+document.getElementById('projectsOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeOverlay('projectsOverlay');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOverlay('systemsOverlay');closeOverlay('projectsOverlay');closeProcessing();}});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PROCESSING OVERLAY
+// ─────────────────────────────────────────────────────────────────────────────
+const overlay=document.getElementById('procOverlay');
+const pCtx=document.getElementById('procCanvas').getContext('2d');
+let procAnimRunning=false,procIntervals=[],procTimeout=null;
+const PROC_STATUSES=['ROUTING TO AGENT NODE...','STREAMING INFERENCE...','CALIBRATING VECTORS...','ACTIVATING MODEL...','SYNTHESIZING OUTPUT...','FINALIZING RESPONSE...'];
+
+function triggerProcessingManual(){_showProcessing();}
+function triggerProcessing(){_showProcessing();procTimeout=setTimeout(closeProcessing,5000);}
+
+function _showProcessing(){
+  clearTimeout(procTimeout);procIntervals.forEach(clearInterval);procIntervals=[];
+  overlay.classList.add('visible');startParticles();
+  let idx=0;const sEl=document.getElementById('procStatus');
+  const p1=document.getElementById('ps1'),p2=document.getElementById('ps2'),p3=document.getElementById('ps3');
+  procIntervals.push(setInterval(()=>{sEl.textContent=PROC_STATUSES[idx++%PROC_STATUSES.length];},900));
+  let t=0;
+  procIntervals.push(setInterval(()=>{
+    t+=.05;
+    p1.textContent=(Math.sin(t)*50+50).toFixed(2);
+    p2.textContent=Math.min(100,Math.floor(t*18))+'%';
+    p3.textContent=['INIT','LOAD','PROC','INFER','DONE'][Math.min(4,Math.floor(t*1.2))];
+  },100));
+}
+function closeProcessing(){clearTimeout(procTimeout);procIntervals.forEach(clearInterval);procIntervals=[];overlay.classList.remove('visible');stopParticles();}
+
+let particles=[];
+function startParticles(){
+  particles=[];
+  for(let i=0;i<100;i++){const a=Math.random()*Math.PI*2,r=70+Math.random()*50;particles.push({x:130+Math.cos(a)*r,y:130+Math.sin(a)*r,angle:a,r,speed:.005+Math.random()*.01,size:Math.random()*2.5+.5,opacity:Math.random()});}
+  procAnimRunning=true;animParticles();
+}
+function stopParticles(){procAnimRunning=false;pCtx.clearRect(0,0,260,260);}
+function animParticles(){
+  if(!procAnimRunning)return;
+  pCtx.clearRect(0,0,260,260);
+  const g=pCtx.createRadialGradient(130,130,35,130,130,120);
+  g.addColorStop(0,'rgba(0,229,255,.08)');g.addColorStop(1,'transparent');
+  pCtx.fillStyle=g;pCtx.beginPath();pCtx.arc(130,130,120,0,Math.PI*2);pCtx.fill();
+  particles.forEach(p=>{
+    p.angle+=p.speed;p.x=130+Math.cos(p.angle)*p.r;p.y=130+Math.sin(p.angle)*p.r;
+    p.opacity=.3+Math.abs(Math.sin(p.angle*2))*.7;
+    pCtx.beginPath();pCtx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    pCtx.fillStyle=`rgba(0,229,255,${p.opacity})`;pCtx.fill();
+    if(p.size>1.8){pCtx.beginPath();pCtx.moveTo(p.x,p.y);pCtx.lineTo(130,130);pCtx.strokeStyle=`rgba(0,229,255,${p.opacity*.15})`;pCtx.lineWidth=.5;pCtx.stroke();}
+  });
+  pCtx.beginPath();pCtx.arc(130,130,5,0,Math.PI*2);pCtx.fillStyle='rgba(0,229,255,.9)';pCtx.fill();
+  requestAnimationFrame(animParticles);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+selectAgent(0);
+loadTasks();
+</script>
+</body>
+</html>
